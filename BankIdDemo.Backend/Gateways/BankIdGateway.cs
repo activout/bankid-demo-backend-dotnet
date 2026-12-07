@@ -1,4 +1,4 @@
-using Activout.RestClient;
+using Refit;
 
 namespace BankIdDemo.Backend.Gateways;
 
@@ -51,7 +51,7 @@ internal class BankIdGateway(IBankIdClient bankIdClient) : IBankIdGateway
         {
             await bankIdClient.Cancel(new ApiOrderRefRequest(orderRef));
         }
-        catch (RestClientException)
+        catch (ApiException)
         {
             // Ignore
         }
