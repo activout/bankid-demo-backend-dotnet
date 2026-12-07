@@ -13,7 +13,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.Configure<BankIdSettings>(builder.Configuration.GetSection(BankIdSettings.Key));
-builder.Services.AddRestClient();
 builder.Services.AddTransient<BankIdClientFactory>();
 builder.Services.AddTransient<BankIdApiHandler>();
 builder.Services.AddTransient<IBankIdGateway, BankIdGateway>();

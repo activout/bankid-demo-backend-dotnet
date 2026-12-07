@@ -1,9 +1,8 @@
 using System.Net;
-using Activout.RestClient;
 using BankIdDemo.Backend.Gateways;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Refit;
 using RichardSzalay.MockHttp;
 
 namespace BankIdDemo.Backend.Test;
@@ -21,16 +20,11 @@ public class BankIdGatewayTests
 
     public BankIdGatewayTests()
     {
-        var restClientFactory = new ServiceCollection()
-            .AddRestClient()
-            .BuildServiceProvider()
-            .GetRequiredService<IRestClientFactory>();
         var httpClient = new HttpClient(new BankIdApiHandler(NullLogger<BankIdApiHandler>.Instance)
         {
             InnerHandler = _mockHttp
         });
-        var client = new BankIdClientFactory(httpClient, restClientFactory,
-            Options.Create(new BankIdSettings(ApiUrl: ApiUrl))).Create();
+        var client = new BankIdClientFactory(httpClient, Options.Create(new BankIdSettings(ApiUrl: ApiUrl))).Create();
         _gateway = new BankIdGateway(client);
     }
 
@@ -117,7 +111,7 @@ public class BankIdGatewayTests
         _mockHttp.Expect(HttpMethod.Post, $"{ApiUrl}/auth")
             .Respond(HttpStatusCode.BadRequest, Json, """{"errorCode":"alreadyInProgress","details":""}""");
 
-        var exception = await Assert.ThrowsAsync<RestClientException>(() => _gateway.Auth("192.0.2.1"));
+        var exception = await Assert.ThrowsAsync<ApiException>(() => _gateway.Auth("192.0.2.1"));
 
         Assert.Equal(HttpStatusCode.BadRequest, exception.StatusCode);
         _mockHttp.VerifyNoOutstandingExpectation();

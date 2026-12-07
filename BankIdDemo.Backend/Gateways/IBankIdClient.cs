@@ -1,26 +1,23 @@
-using Activout.RestClient;
+using Refit;
 
 namespace BankIdDemo.Backend.Gateways;
 
 // https://www.bankid.com/en/utvecklare/guider/teknisk-integrationsguide/graenssnittsbeskrivning/auth
 
-[ErrorResponse(typeof(BankIdErrorResponse))]
 public interface IBankIdClient
 {
-    [Post("auth")]
-    Task<ApiAuthResponse> Auth(ApiAuthRequest request);
+    [Post("/auth")]
+    Task<ApiAuthResponse> Auth([Body] ApiAuthRequest request);
 
-    [Post("sign")]
-    Task<ApiAuthResponse> Sign(ApiAuthRequest request);
+    [Post("/sign")]
+    Task<ApiAuthResponse> Sign([Body] ApiAuthRequest request);
 
-    [Post("collect")]
-    Task<ApiCollectResponse> Collect(ApiOrderRefRequest request);
+    [Post("/collect")]
+    Task<ApiCollectResponse> Collect([Body] ApiOrderRefRequest request);
 
-    [Post("cancel")]
-    Task Cancel(ApiOrderRefRequest request);
+    [Post("/cancel")]
+    Task Cancel([Body] ApiOrderRefRequest request);
 }
-
-public record BankIdErrorResponse(string ErrorCode, string Details);
 
 public record ApiCollectResponse(string OrderRef, string Status, string? HintCode, ApiCompletionData? CompletionData);
 
